@@ -1,0 +1,10 @@
+{
+  "compilers": {
+    "solc": {
+      "version": "0.8.20"
+    }
+  },
+  "remappings": [
+    "@openzeppelin/=node_modules/@openzeppelin/"
+  ]
+}

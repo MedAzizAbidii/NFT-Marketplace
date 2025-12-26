@@ -1,0 +1,75 @@
+.home {
+  padding: 20px 0;
+}
+
+.connect-card {
+  text-align: center;
+  max-width: 500px;
+  margin: 40px auto;
+}
+
+.connect-card h2 {
+  margin-bottom: 16px;
+  color: #2d3748;
+}
+
+.connect-card p {
+  margin-bottom: 24px;
+  color: #4a5568;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  margin: 40px 0;
+}
+
+.feature-card {
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  text-align: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+}
+
+.feature-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.feature-card h3 {
+  color: #2d3748;
+  margin-bottom: 12px;
+}
+
+.feature-card p {
+  color: #4a5568;
+  line-height: 1.6;
+}
+
+.how-it-works {
+  margin-top: 40px;
+}
+
+.how-it-works h2 {
+  color: #2d3748;
+  margin-bottom: 24px;
+}
+
+.how-it-works ol {
+  list-style-position: inside;
+  color: #4a5568;
+}
+
+.how-it-works li {
+  margin-bottom: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+}
