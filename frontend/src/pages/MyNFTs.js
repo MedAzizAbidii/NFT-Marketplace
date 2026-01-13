@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { ethers } from 'ethers';
+import axios from 'axios';
 import { useWeb3 } from '../context/Web3Context';
 import MarketplaceNFT721ABI from '../contracts/MarketplaceNFT721.json';
 import MarketplaceNFT1155ABI from '../contracts/MarketplaceNFT1155.json';
 import NFTMarketplaceABI from '../contracts/NFTMarketplace.json';
+
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 function MyNFTs() {
   const { account, isConnected, signer, contracts } = useWeb3();
@@ -121,7 +124,32 @@ function MyNFTs() {
           nft.tokenId,
           price
         );
-        await listTx.wait();
+        const receipt = await listTx.wait();
+
+        // Get listing ID from event
+        const event = receipt.logs.find(log => {
+          try {
+            const parsed = marketplaceContract.interface.parseLog(log);
+            return parsed.name === 'NFT721Listed';
+          } catch (e) {
+            return false;
+          }
+        });
+
+        if (event) {
+          const parsed = marketplaceContract.interface.parseLog(event);
+          const listingId = parsed.args.listingId.toString();
+
+          // Notify backend
+          await axios.post(`${API_URL}/marketplace/list`, {
+            listingId,
+            seller: account,
+            nftContract: contracts.nft721,
+            tokenId: nft.tokenId.toString(),
+            tokenType: 'ERC721',
+            price: listPrice
+          });
+        }
 
       } else {
         // ERC1155
@@ -147,7 +175,34 @@ function MyNFTs() {
           1, // amount
           price
         );
-        await listTx.wait();
+        const receipt = await listTx.wait();
+
+        // Get listing ID from event
+        const event = receipt.logs.find(log => {
+          try {
+            const parsed = marketplaceContract.interface.parseLog(log);
+            return parsed.name === 'NFT1155Listed';
+          } catch (e) {
+            return false;
+          }
+        });
+
+        if (event) {
+          const parsed = marketplaceContract.interface.parseLog(event);
+          const listingId = parsed.args.listingId.toString();
+
+          // Notify backend
+          await axios.post(`${API_URL}/marketplace/list`, {
+            listingId,
+            seller: account,
+            nftContract: contracts.nft1155,
+            tokenId: nft.tokenId.toString(),
+            tokenType: 'ERC1155',
+            amount: 1,
+            pricePerUnit: listPrice,
+            price: listPrice
+          });
+        }
       }
 
       setMessage({ type: 'success', text: 'NFT listed successfully!' });

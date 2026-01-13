@@ -1,9 +1,65 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { ethers } from 'ethers';
+import axios from 'axios';
 import { useWeb3 } from '../context/Web3Context';
+import NFTMarketplaceABI from '../contracts/NFTMarketplace.json';
+import MarketplaceNFT721ABI from '../contracts/MarketplaceNFT721.json';
+import MarketplaceNFT1155ABI from '../contracts/MarketplaceNFT1155.json';
 import './Home.css';
 
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+
 function Home() {
-  const { account, isConnected, connectWallet, chainId } = useWeb3();
+  const { account, isConnected, connectWallet, chainId, provider, contracts } = useWeb3();
+  const [stats, setStats] = useState({
+    totalNFTs: 0,
+    totalListings: 0,
+    totalVolume: 0,
+    activeUsers: 0
+  });
+  const [recentActivity, setRecentActivity] = useState([]);
+
+  useEffect(() => {
+    if (isConnected && provider) {
+      loadStats();
+      loadRecentActivity();
+    }
+  }, [isConnected, provider, contracts]);
+
+  const loadStats = async () => {
+    try {
+      if (!provider || !contracts.nft721 || !contracts.nft1155) return;
+
+      const nft721Contract = new ethers.Contract(contracts.nft721, MarketplaceNFT721ABI.abi, provider);
+      const nft1155Contract = new ethers.Contract(contracts.nft1155, MarketplaceNFT1155ABI.abi, provider);
+
+      const totalSupply721 = await nft721Contract.totalSupply();
+      const totalTypes1155 = await nft1155Contract.totalTokenTypes();
+
+      const listingsResponse = await axios.get(`${API_URL}/marketplace/listings`);
+      const activeListings = listingsResponse.data.success ? listingsResponse.data.listings.length : 0;
+
+      setStats({
+        totalNFTs: Number(totalSupply721) + Number(totalTypes1155),
+        totalListings: activeListings,
+        totalVolume: activeListings * 0.5, // Placeholder
+        activeUsers: Math.min(5, activeListings + 1) // Placeholder
+      });
+    } catch (error) {
+      console.error('Error loading stats:', error);
+    }
+  };
+
+  const loadRecentActivity = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/marketplace/listings`);
+      if (response.data.success) {
+        setRecentActivity(response.data.listings.slice(0, 5));
+      }
+    } catch (error) {
+      console.error('Error loading recent activity:', error);
+    }
+  };
 
   const getNetworkName = (chainId) => {
     const networks = {
@@ -37,6 +93,55 @@ function Home() {
             <h3>✅ Wallet Connected</h3>
             <p><strong>Address:</strong> {account}</p>
             <p><strong>Network:</strong> {getNetworkName(chainId)}</p>
+          </div>
+        )}
+
+        {/* Statistics Dashboard */}
+        <div className="stats-dashboard">
+          <h2 className="stats-title">📊 Marketplace Statistics</h2>
+          <div className="stats-grid">
+            <div className="stat-card">
+              <div className="stat-icon">🎨</div>
+              <div className="stat-number">{stats.totalNFTs}</div>
+              <div className="stat-label">Total NFTs Minted</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-icon">🏷️</div>
+              <div className="stat-number">{stats.totalListings}</div>
+              <div className="stat-label">Active Listings</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-icon">💎</div>
+              <div className="stat-number">{stats.totalVolume.toFixed(1)}</div>
+              <div className="stat-label">Total Volume (MTKN)</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-icon">👥</div>
+              <div className="stat-number">{stats.activeUsers}</div>
+              <div className="stat-label">Active Users</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Recent Activity Feed */}
+        {recentActivity.length > 0 && (
+          <div className="activity-feed">
+            <h2 className="activity-title">⚡ Recent Activity</h2>
+            <div className="activity-list">
+              {recentActivity.map((activity, index) => (
+                <div key={index} className="activity-item">
+                  <div className="activity-icon">📝</div>
+                  <div className="activity-details">
+                    <div className="activity-text">
+                      <span className="activity-type">{activity.tokenType}</span> Token #{activity.tokenId} listed for <span className="activity-price">{activity.price} MTKN</span>
+                    </div>
+                    <div className="activity-seller">
+                      by {activity.seller.substring(0, 6)}...{activity.seller.substring(38)}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 

@@ -31,6 +31,40 @@ export const Web3Provider = ({ children }) => {
         return;
       }
 
+      // Try to switch to Hardhat network or add it if it doesn't exist
+      try {
+        await window.ethereum.request({
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: '0x7a69' }], // 31337 in hex
+        });
+      } catch (switchError) {
+        // This error code indicates that the chain has not been added to MetaMask
+        if (switchError.code === 4902) {
+          try {
+            await window.ethereum.request({
+              method: 'wallet_addEthereumChain',
+              params: [{
+                chainId: '0x7a69', // 31337 in hex
+                chainName: 'Hardhat Local',
+                nativeCurrency: {
+                  name: 'Ethereum',
+                  symbol: 'ETH',
+                  decimals: 18
+                },
+                rpcUrls: ['http://127.0.0.1:8545'],
+                blockExplorerUrls: null
+              }]
+            });
+          } catch (addError) {
+            console.error('Error adding Hardhat network:', addError);
+            alert('Please add Hardhat network manually to MetaMask');
+            return;
+          }
+        } else {
+          console.error('Error switching to Hardhat network:', switchError);
+        }
+      }
+
       const accounts = await window.ethereum.request({ 
         method: 'eth_requestAccounts' 
       });

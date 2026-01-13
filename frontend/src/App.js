@@ -9,6 +9,7 @@ import MintERC721 from './pages/MintERC721';
 import MintERC1155 from './pages/MintERC1155';
 import Marketplace from './pages/Marketplace';
 import MyNFTs from './pages/MyNFTs';
+import TransactionHistory from './pages/TransactionHistory';
 
 // Context
 import { Web3Provider, useWeb3 } from './context/Web3Context';
@@ -26,6 +27,7 @@ function App() {
             <Route path="/mint-erc1155" element={<MintERC1155 />} />
             <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/my-nfts" element={<MyNFTs />} />
+            <Route path="/history" element={<TransactionHistory />} />
           </Routes>
         </div>
       </Router>
@@ -57,6 +59,7 @@ function Navbar() {
           <Link to="/mint-erc1155">Mint NFT 1155</Link>
           <Link to="/marketplace">Marketplace</Link>
           <Link to="/my-nfts">My NFTs</Link>
+          <Link to="/history">History</Link>
           <button 
             onClick={handleWalletAction}
             className="wallet-button"
